@@ -1,542 +1,635 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta name="google-site-verification" content="ER0rbnEx18-qCU1-RIrYgIsQ5EPtPmAdFUiKkO58hiE" />
+  <meta name="google-site-verification" content="ER0rbnEx18-qCU1-RlrYgIsQSEptPmAdfUiKKoS8hIE" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Math Quiz Retro - Colegio El Rosario</title>
+  <title>Retro Study Hub - Nexus Studio 27</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: 'Press Start 2P', monospace;
       user-select: none;
     }
 
-    body, html {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: Arial, sans-serif;
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transition: background 0.6s ease;
+      overflow-x: hidden;
+      position: relative;
     }
 
-    /* PANTALLAS GENERALES */
-    .pantalla {
+    /* --- PAISAJE DE DÍA (MENÚS) --- */
+    body.day-mode {
+      background: linear-gradient(180deg, #4facfe 0%, #00f2fe 65%, #38ef7d 65%, #11998e 100%);
+    }
+
+    .sun {
       position: fixed;
-      inset: 0;
+      top: 35px;
+      right: 45px;
+      width: 64px;
+      height: 64px;
+      background: #ffeaa7;
+      box-shadow: 0 0 0 8px #fdcb6e, 0 0 30px #ffeaa7;
+      z-index: 0;
+      transition: opacity 0.5s;
+    }
+
+    .cloud {
+      position: fixed;
+      background: #ffffff;
+      height: 24px;
+      width: 80px;
+      box-shadow: 16px -12px 0 0 #ffffff, -16px 4px 0 0 #ffffff, 24px 6px 0 0 #ffffff;
+      opacity: 0.9;
+      z-index: 0;
+      animation: floatCloud 28s linear infinite;
+    }
+    .cloud.c1 { top: 80px; left: -120px; }
+    .cloud.c2 { top: 150px; left: -250px; animation-duration: 38s; transform: scale(0.8); }
+
+    @keyframes floatCloud {
+      from { transform: translateX(-150px); }
+      to { transform: translateX(calc(100vw + 200px)); }
+    }
+
+    /* --- PAISAJE DE NOCHE (JUEGO) --- */
+    body.night-mode {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #064e3b 65%, #022c22 100%);
+    }
+
+    body.night-mode .sun,
+    body.night-mode .cloud {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .moon {
+      position: fixed;
+      top: 35px;
+      right: 45px;
+      width: 56px;
+      height: 56px;
+      background: #f8fafc;
+      box-shadow: -10px 6px 0 0 #cbd5e1 inset, 0 0 25px rgba(248, 250, 252, 0.5);
+      opacity: 0;
+      z-index: 0;
+      transition: opacity 0.5s;
+    }
+    body.night-mode .moon { opacity: 1; }
+
+    .stars {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 60%;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, #fff, transparent),
+        radial-gradient(2px 2px at 35% 10%, #fff, transparent),
+        radial-gradient(3px 3px at 55% 28%, #fde047, transparent),
+        radial-gradient(2px 2px at 75% 15%, #fff, transparent),
+        radial-gradient(2px 2px at 88% 35%, #fff, transparent),
+        radial-gradient(2px 2px at 25% 42%, #fff, transparent);
+      opacity: 0;
+      z-index: 0;
+      transition: opacity 0.5s;
+    }
+    body.night-mode .stars { opacity: 1; }
+
+    /* --- TARJETA PRINCIPAL --- */
+    .card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 4px solid #38bdf8;
+      box-shadow: 0 8px 0 #0284c7, 0 16px 30px rgba(0, 0, 0, 0.5);
+      padding: 28px 22px;
       width: 100%;
-      height: 100%;
-      display: none;
-      flex-direction: column;
+      max-width: 520px;
+      text-align: center;
+      color: #f8fafc;
+      position: relative;
+      z-index: 2;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #10b981;
+      color: #022c22;
+      font-size: 10px;
+      padding: 6px 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 0 #047857;
+    }
+
+    h1 {
+      font-size: 18px;
+      line-height: 1.5;
+      color: #38bdf8;
+      text-shadow: 3px 3px 0 #0f172a;
+      margin-bottom: 12px;
+    }
+
+    p.subtitle {
+      font-size: 11px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+
+    /* --- BOTONES RETRO --- */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: 3px solid #93c5fd;
+      box-shadow: 0 5px 0 #1d4ed8;
+      padding: 15px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      line-height: 1.5;
+    }
+
+    .btn:hover { background: #3b82f6; }
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1d4ed8;
+    }
+
+    .btn.green {
+      background: #10b981;
+      border-color: #6ee7b7;
+      box-shadow: 0 5px 0 #047857;
+      color: #022c22;
+    }
+    .btn.green:hover { background: #34d399; }
+
+    .btn.amber {
+      background: #f59e0b;
+      border-color: #fde68a;
+      box-shadow: 0 5px 0 #b45309;
+      color: #1e1b4b;
+    }
+    .btn.amber:hover { background: #fbbf24; }
+
+    .btn.purple {
+      background: #8b5cf6;
+      border-color: #ddd6fe;
+      box-shadow: 0 5px 0 #5b21b6;
+    }
+    .btn.purple:hover { background: #a78bfa; }
+
+    .btn.secondary {
+      background: #334155;
+      border-color: #94a3b8;
+      box-shadow: 0 4px 0 #1e293b;
+      font-size: 10px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    /* --- PANTALLA DE JUEGO --- */
+    .hidden { display: none !important; }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #fde047;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #334155;
+    }
+
+    .question-box {
+      background: #1e293b;
+      border: 3px solid #475569;
+      padding: 20px 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #ffffff;
+      margin-bottom: 18px;
+      min-height: 90px;
+      display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .pantalla.activa {
-      display: flex;
-    }
-
-    /* --- 1. MENÚ PRINCIPAL (PAISAJE DE DÍA) --- */
-    #menu-pantalla {
-      background-color: #54a0ff;
-    }
-
-    .sol {
-      position: absolute;
-      top: 45px;
-      right: 90px;
-      width: 120px;
-      height: 120px;
-      background-color: #feca57;
-      border: 6px solid #ff9f43;
-      border-radius: 50%;
-    }
-
-    .suelo-dia {
-      position: absolute;
-      bottom: 0;
-      left: 0;
+    input[type="text"] {
       width: 100%;
-      height: 130px;
-      background-color: #1dd1a1;
-      z-index: 1;
-    }
-
-    .pasto-triangulos {
-      position: absolute;
-      bottom: 130px;
-      left: 0;
-      width: 100%;
-      height: 45px;
-      background: linear-gradient(135deg, transparent 50%, #10ac84 50%),
-                  linear-gradient(225deg, transparent 50%, #10ac84 50%);
-      background-position: bottom left;
-      background-size: 45px 45px;
-      background-repeat: repeat-x;
-      z-index: 1;
-    }
-
-    .contenido-menu {
-      position: relative;
-      z-index: 2;
+      padding: 14px;
+      font-size: 13px;
       text-align: center;
-      margin-bottom: 90px;
-      padding: 0 15px;
-    }
-
-    .titulo-retro {
-      font-family: "Courier New", Courier, monospace;
-      font-size: clamp(2.2rem, 5vw, 3.6rem);
-      font-weight: bold;
-      color: white;
-      text-shadow: 3px 3px 0px #2f3542;
-      margin-bottom: 10px;
-    }
-
-    .subtitulo-retro {
-      font-size: clamp(1rem, 2.5vw, 1.4rem);
-      font-weight: bold;
-      color: #dff9fb;
-      margin-bottom: 35px;
-    }
-
-    /* CUADRÍCULA 2x2 */
-    .cuadricula-botones {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-      max-width: 680px;
-      margin: 0 auto 25px auto;
-    }
-
-    .btn-retro {
-      font-family: "Courier New", Courier, monospace;
-      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
-      font-weight: bold;
-      color: white;
-      padding: 16px 24px;
-      border: 4px solid #2f3542;
-      box-shadow: 0 5px 0 #2f3542;
-      cursor: pointer;
-      transition: transform 0.1s;
-    }
-
-    .btn-retro:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 #2f3542;
-    }
-
-    .btn-suma { background-color: #2ed573; }
-    .btn-resta { background-color: #ff9f43; }
-    .btn-mult { background-color: #1e90ff; }
-    .btn-div { background-color: #9b59b6; }
-    .btn-salir { background-color: #ff4757; padding: 12px 45px; font-size: 1.3rem; }
-
-    /* --- 2. SUBMENÚ DE DIFICULTAD --- */
-    #dificultad-pantalla {
-      background-color: #3742fa;
-    }
-
-    .lista-cifras {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto 20px auto;
-    }
-
-    .btn-atras {
-      background-color: #2f3542;
-      font-size: 1.2rem;
-      padding: 10px 30px;
-    }
-
-    /* --- 3. PANTALLA DE JUEGO (PAISAJE NOCTURNO) --- */
-    #juego-pantalla {
-      background-color: #192a56;
-    }
-
-    .luna {
-      position: absolute;
-      top: 35px;
-      right: 70px;
-      width: 110px;
-      height: 110px;
-      background-color: #f5f6fa;
-      border: 5px solid #dcdde1;
-      border-radius: 50%;
-    }
-
-    .suelo-noche {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 120px;
-      background-color: #00A86B;
-      z-index: 1;
-    }
-
-    .tarjeta-juego {
-      position: relative;
-      z-index: 2;
-      width: 90%;
-      max-width: 780px;
-      min-height: 460px;
-      background-color: skyblue;
-      box-shadow: 12px 14px 0px #3742fa;
-      padding: 25px 30px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-    }
-
-    .barra-superior {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .btn-menu-pequeno {
-      background-color: #ff4757;
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .marcadores {
-      text-align: right;
-      font-weight: bold;
-      font-size: 1.15rem;
-    }
-
-    .marcador-aciertos { color: #09066A; }
-    .marcador-puntos { color: #ffd32a; text-shadow: 1px 1px 0 #2f3542; }
-
-    .etiqueta-pregunta-num {
-      font-size: 1.35rem;
-      font-weight: bold;
-      color: white;
-      margin-top: 5px;
-    }
-
-    .texto-operacion {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: bold;
-      color: #2f3542;
-      margin: 15px 0;
-    }
-
-    .input-respuesta {
-      font-size: 2.5rem;
-      font-weight: bold;
-      text-align: center;
-      width: 220px;
-      padding: 8px;
-      background-color: skyblue;
-      color: #2f3542;
-      border: 3px solid #dfe4ea;
+      background: #0f172a;
+      color: #38bdf8;
+      border: 3px solid #38bdf8;
+      margin-bottom: 14px;
       outline: none;
-      margin-bottom: 15px;
     }
 
-    .input-respuesta:focus {
-      border-color: #5352ed;
+    .feedback {
+      min-height: 28px;
+      font-size: 11px;
+      line-height: 1.5;
+      margin-bottom: 12px;
     }
+    .feedback.ok { color: #4ade80; }
+    .feedback.err { color: #f87171; }
 
-    .btn-accion {
-      background-color: #2ed573;
-      color: white;
-      border: none;
-      padding: 14px 32px;
-      font-size: 1.6rem;
-      font-weight: bold;
-      cursor: pointer;
-      margin: 8px 0;
-    }
-
-    .btn-accion:hover { background-color: #26de81; }
-
-    .btn-volver-final {
-      background-color: #3742fa;
-      color: white;
-      border: none;
-      padding: 12px 28px;
-      font-size: 1.3rem;
-      font-weight: bold;
-      cursor: pointer;
-      display: none;
-      margin-top: 8px;
-    }
-
-    .texto-feedback {
-      font-size: 1.5rem;
-      font-weight: bold;
-      min-height: 32px;
-      margin-top: 8px;
-    }
-
-    @media (max-width: 600px) {
-      .cuadricula-botones { grid-template-columns: 1fr; gap: 12px; }
-      .sol, .luna { width: 70px; height: 70px; top: 20px; right: 20px; }
+    footer {
+      margin-top: 18px;
+      font-size: 9px;
+      color: #f8fafc;
+      text-shadow: 1px 1px 0 #0f172a;
+      z-index: 2;
+      text-align: center;
+      line-height: 1.6;
     }
   </style>
 </head>
-<body>
+<body class="day-mode">
 
-  <!-- 1. MENÚ PRINCIPAL -->
-  <div id="menu-pantalla" class="pantalla activa">
-    <div class="sol"></div>
-    <div class="contenido-menu">
-      <div class="titulo-retro">MATH QUIZ RETRO</div>
-      <div class="subtitulo-retro">Elige una operación para empezar</div>
+  <!-- ELEMENTOS DEL PAISAJE -->
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="stars"></div>
+  <div class="moon"></div>
 
-      <div class="cuadricula-botones">
-        <button class="btn-retro btn-suma" onclick="elegirOperacion('suma')">SUMAS (+)</button>
-        <button class="btn-retro btn-resta" onclick="elegirOperacion('resta')">RESTAS (-)</button>
-        <button class="btn-retro btn-mult" onclick="elegirOperacion('multiplicacion')">MULTIPLICAR (×)</button>
-        <button class="btn-retro btn-div" onclick="elegirOperacion('division')">DIVIDIR (÷)</button>
+  <div class="card">
+    <div class="badge">NEXUS STUDIO 27 • V2.0</div>
+
+    <!-- 1. PANTALLA DE SELECCIÓN DE MATERIA -->
+    <div id="subject-screen">
+      <h1>RETRO STUDY HUB</h1>
+      <p class="subtitle">Elige una materia para comenzar tu entrenamiento sin anuncios:</p>
+      <div class="btn-grid">
+        <button class="btn" onclick="openSubject('math')">➗ MATEMÁTICAS</button>
+        <button class="btn green" onclick="openSubject('english')">🌎 INGLÉS (NUEVO)</button>
+        <!-- AQUÍ PODRÁS AGREGAR CIENCIAS, SOCIALES Y ESPAÑOL -->
       </div>
-
-      <button class="btn-retro btn-salir" onclick="salirDelJuego()">SALIR</button>
-    </div>
-    <div class="pasto-triangulos"></div>
-    <div class="suelo-dia"></div>
-  </div>
-
-  <!-- 2. SUBMENÚ DE DIFICULTAD -->
-  <div id="dificultad-pantalla" class="pantalla">
-    <div class="contenido-menu">
-      <div class="titulo-retro">ELIGE LA DIFICULTAD</div>
-      <div class="subtitulo-retro">¿De cuántas cifras quieres los números?</div>
-
-      <div class="lista-cifras">
-        <button class="btn-retro btn-suma" onclick="iniciarJuego(1)">1 CIFRA (1 - 9)</button>
-        <button class="btn-retro btn-resta" onclick="iniciarJuego(2)">2 CIFRAS (10 - 99)</button>
-        <button class="btn-retro btn-salir" onclick="iniciarJuego(3)">3 CIFRAS (100 - 999)</button>
-      </div>
-
-      <button class="btn-retro btn-atras" onclick="volverAlMenu()">⬅ Atrás</button>
-    </div>
-    <div class="pasto-triangulos"></div>
-    <div class="suelo-dia"></div>
-  </div>
-
-  <!-- 3. PANTALLA DE JUEGO -->
-  <div id="juego-pantalla" class="pantalla">
-    <div class="luna"></div>
-
-    <div class="tarjeta-juego">
-      <div class="barra-superior">
-        <button class="btn-menu-pequeno" onclick="volverAlMenu()">⬅ Menú</button>
-        <div class="marcadores">
-          <div id="texto-aciertos" class="marcador-aciertos">Preguntas bien: 0</div>
-          <div id="texto-puntos" class="marcador-puntos">Puntos: 0</div>
-        </div>
-      </div>
-
-      <div id="etiqueta-superior" class="etiqueta-pregunta-num">PREGUNTA 1 DE 5</div>
-      <div id="texto-pregunta" class="texto-operacion"></div>
-
-      <input type="number" id="caja-respuesta" class="input-respuesta" onkeydown="if(event.key==='Enter') revisar()" />
-
-      <button id="boton-enviar" class="btn-accion" onclick="revisar()">Enviar Respuesta</button>
-      <button id="boton-volver-final" class="btn-volver-final" onclick="volverAlMenu()">Volver al Menú</button>
-
-      <div id="texto-feedback" class="texto-feedback"></div>
     </div>
 
-    <div class="suelo-noche"></div>
+    <!-- 2. MENÚ DE MATEMÁTICAS -->
+    <div id="math-menu" class="hidden">
+      <h1>MATEMÁTICAS</h1>
+      <p class="subtitle">Selecciona una operación básica:</p>
+      <div class="btn-grid">
+        <button class="btn" onclick="selectMathOp('+')">SUMAS (+)</button>
+        <button class="btn green" onclick="selectMathOp('-')">RESTAS (-)</button>
+        <button class="btn amber" onclick="selectMathOp('*')">MULTIPLICAR (×)</button>
+        <button class="btn purple" onclick="selectMathOp('/')">DIVIDIR (÷)</button>
+      </div>
+      <button class="btn secondary" onclick="goHome()">⬅ VOLVER A MATERIAS</button>
+    </div>
+
+    <!-- 3. DIFICULTAD DE MATEMÁTICAS -->
+    <div id="math-diff" class="hidden">
+      <h1 id="math-op-title">DIFICULTAD</h1>
+      <p class="subtitle">Elige el tamaño de los números:</p>
+      <div class="btn-grid">
+        <button class="btn green" onclick="startMathGame(1)">1 CIFRA (FÁCIL)</button>
+        <button class="btn amber" onclick="startMathGame(2)">2 CIFRAS (MEDIO)</button>
+        <button class="btn purple" onclick="startMathGame(3)">3 CIFRAS (DIFÍCIL)</button>
+      </div>
+      <button class="btn secondary" onclick="openSubject('math')">⬅ CAMBIAR OPERACIÓN</button>
+    </div>
+
+    <!-- 4. NIVELES DE INGLÉS -->
+    <div id="english-menu" class="hidden">
+      <h1>INGLÉS</h1>
+      <p class="subtitle">Elige tu nivel de dificultad:</p>
+      <div class="btn-grid">
+        <button class="btn green" onclick="startBankGame('english', 'nivel1', 'INGLÉS NV. 1')">NIVEL 1: PALABRAS SIMPLES<br>(Animales y Colores)</button>
+        <button class="btn amber" onclick="startBankGame('english', 'nivel2', 'INGLÉS NV. 2')">NIVEL 2: VERBOS<br>(Conjugados y Sin Conjugar)</button>
+        <button class="btn purple" onclick="startBankGame('english', 'nivel3', 'INGLÉS NV. 3')">NIVEL 3: FRASES COMPLETAS<br>(Traducción y Gramática)</button>
+      </div>
+      <button class="btn secondary" onclick="goHome()">⬅ VOLVER A MATERIAS</button>
+    </div>
+
+    <!-- 5. PANTALLA DE JUEGO (COMPARTIDA PARA TODAS LAS MATERIAS) -->
+    <div id="game-screen" class="hidden">
+      <div class="hud">
+        <span id="hud-mode">MODO</span>
+        <span id="hud-progress">PREGUNTA 1/5</span>
+        <span id="hud-score">PUNTOS: 0</span>
+      </div>
+      <div class="question-box" id="question-text">¿Listo?</div>
+      <input type="text" id="answer-input" placeholder="Escribe tu respuesta..." autocomplete="off" />
+      <div class="feedback" id="feedback-msg"></div>
+      <div class="btn-grid">
+        <button class="btn green" id="submit-btn" onclick="checkAnswer()">COMPROBAR</button>
+      </div>
+      <button class="btn secondary" onclick="goHome()">🏠 MENÚ PRINCIPAL</button>
+    </div>
+
+    <!-- 6. PANTALLA DE RESULTADOS -->
+    <div id="result-screen" class="hidden">
+      <h1>¡TURNO COMPLETADO!</h1>
+      <p class="subtitle" id="final-score-text">Obtuviste 5 de 5 puntos</p>
+      <div class="btn-grid">
+        <button class="btn green" onclick="replayCurrent()">🔄 JUGAR DE NUEVO</button>
+        <button class="btn secondary" onclick="goHome()">🏠 ELEGIR OTRA MATERIA</button>
+      </div>
+    </div>
   </div>
+
+  <footer>
+    © 2026–2027 Nexus Studio 27 • Retro Study Hub<br>
+    Todos los derechos reservados
+  </footer>
 
   <script>
-    let puntos = 0;
-    let aciertos = 0;
-    let preguntaActual = 1;
-    let resultadoCorrecto = 0;
-    let operacion = "suma";
-    let cifras = 1;
-    let bloqueado = false;
+    // =========================================================================
+    // 1. BANCO DE PREGUNTAS (MOLDE LISTO PARA AGREGAR MÁS MATERIAS)
+    // =========================================================================
+    const questionBanks = {
+      english: {
+        nivel1: [
+          { q: "¿Cómo se dice 'Perro' en inglés?", a: "dog" },
+          { q: "¿Cómo se dice 'Gato' en inglés?", a: "cat" },
+          { q: "¿Cómo se dice 'Azul' en inglés?", a: "blue" },
+          { q: "¿Cómo se dice 'Rojo' en inglés?", a: "red" },
+          { q: "¿Cómo se dice 'Amarillo' en inglés?", a: "yellow" },
+          { q: "¿Cómo se dice 'Verde' en inglés?", a: "green" },
+          { q: "¿Cómo se dice 'Caballo' en inglés?", a: "horse" },
+          { q: "¿Cómo se dice 'Pájaro' en inglés?", a: "bird" },
+          { q: "¿Cómo se dice 'Negro' en inglés?", a: "black" },
+          { q: "¿Cómo se dice 'Tiburón' en inglés?", a: "shark" },
+          { q: "¿Qué animal es 'Rabbit' en español?", a: "conejo" },
+          { q: "¿Qué color es 'Purple' en español?", a: "morado" }
+        ],
+        nivel2: [
+          { q: "¿Cómo se dice el verbo 'Correr' (sin conjugar) en inglés?", a: "run" },
+          { q: "¿Cómo se dice el verbo 'Comer' (sin conjugar) en inglés?", a: "eat" },
+          { q: "¿Cómo se dice el verbo 'Dormir' (sin conjugar) en inglés?", a: "sleep" },
+          { q: "¿Cómo se dice el verbo 'Escribir' (sin conjugar) en inglés?", a: "write" },
+          { q: "Pasado simple de 'Go' (fue / fui):", a: "went" },
+          { q: "Pasado simple de 'Eat' (comió / comí):", a: "ate" },
+          { q: "Pasado simple de 'See' (vio / vi):", a: "saw" },
+          { q: "Pasado simple de 'Drink' (bebió / bebí):", a: "drank" },
+          { q: "Conjuga 'Play' en gerundio (jugando):", a: "playing" },
+          { q: "Conjuga 'Study' para 'He/She' en presente (He ___):", a: "studies" },
+          { q: "Pasado simple de 'Have' (tuvo / tenía):", a: "had" },
+          { q: "Conjuga 'Run' en gerundio (corriendo):", a: "running" }
+        ],
+        nivel3: [
+          { q: "Traduce al inglés: 'Yo estudio todos los días'", a: "i study every day" },
+          { q: "Traduce al inglés: 'Ella tiene un perro negro'", a: "she has a black dog" },
+          { q: "Traduce al español: 'We are playing basketball'", a: "nosotros estamos jugando baloncesto" },
+          { q: "Traduce al inglés: 'Ellos fueron a la escuela ayer'", a: "they went to school yesterday" },
+          { q: "Traduce al español: 'My favorite color is blue'", a: "mi color favorito es azul" },
+          { q: "Traduce al inglés: '¿Dónde está la biblioteca?'", a: "where is the library" },
+          { q: "Traduce al español: 'He likes to read books'", a: "a el le gusta leer libros" },
+          { q: "Traduce al inglés: 'Nosotros estamos aprendiendo inglés'", a: "we are learning english" },
+          { q: "Traduce al español: 'The cat is sleeping on the bed'", a: "el gato esta durmiendo en la cama" },
+          { q: "Traduce al inglés: 'Yo comí una manzana roja'", a: "i ate a red apple" }
+        ]
+      }
+      // MOLDE PARA CUANDO CREES CIENCIAS, SOCIALES O ESPAÑOL:
+      // ciencias: {
+      //   nivel1: [
+      //     { q: "¿Cuál es el planeta más cercano al Sol?", a: "mercurio" }
+      //   ]
+      // }
+    };
 
-    // --- SINTETIZADOR MUSICAL WEB (AUDIO API) ---
+    // =========================================================================
+    // 2. SISTEMA DE SONIDO RETRO (WEB AUDIO API)
+    // =========================================================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-    function tocarMelodia(notas) {
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      let tiempo = audioCtx.currentTime;
-      notas.forEach(([freq, dur]) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, tiempo);
-        gain.gain.setValueAtTime(0.25, tiempo);
-        gain.gain.exponentialRampToValueAtTime(0.001, tiempo + dur / 1000);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(tiempo);
-        osc.stop(tiempo + dur / 1000);
-        tiempo += dur / 1000;
-      });
+    function playTone(freq, duration, type = 'square', delay = 0) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
     }
 
-    function sonidoBien() {
-      tocarMelodia([[523, 85], [659, 85], [784, 85], [1047, 220]]);
+    function playCorrectSound() {
+      playTone(523.25, 0.1, 'square', 0);
+      playTone(659.25, 0.15, 'square', 0.08);
     }
 
-    function sonidoMal() {
-      tocarMelodia([[294, 140], [277, 140], [262, 140], [247, 320]]);
+    function playWrongSound() {
+      playTone(220, 0.15, 'sawtooth', 0);
+      playTone(165, 0.25, 'sawtooth', 0.12);
     }
 
-    function sonidoFinal() {
-      tocarMelodia([[523, 100], [659, 100], [784, 100], [1047, 150], [784, 100], [1047, 300]]);
+    function playVictorySound() {
+      playTone(523.25, 0.12, 'square', 0);
+      playTone(659.25, 0.12, 'square', 0.12);
+      playTone(783.99, 0.12, 'square', 0.24);
+      playTone(1046.50, 0.35, 'square', 0.36);
     }
 
-    // --- LÓGICA DEL JUEGO ---
-    function azar(min, max) {
+    // =========================================================================
+    // 3. CONTROL DE NAVEGACIÓN Y ESTADO DEL JUEGO
+    // =========================================================================
+    let currentSubject = 'math';
+    let mathOp = '+';
+    let mathDigits = 1;
+    let currentCategory = '';
+    let currentLabel = '';
+
+    let questionCount = 0;
+    let score = 0;
+    let currentAnswer = '';
+    let usedIndices = [];
+    let waitingNext = false;
+
+    function hideAllScreens() {
+      ['subject-screen', 'math-menu', 'math-diff', 'english-menu', 'game-screen', 'result-screen']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+
+    function goHome() {
+      hideAllScreens();
+      document.body.className = 'day-mode';
+      document.getElementById('subject-screen').classList.remove('hidden');
+    }
+
+    function openSubject(subject) {
+      hideAllScreens();
+      document.body.className = 'day-mode';
+      currentSubject = subject;
+      if (subject === 'math') document.getElementById('math-menu').classList.remove('hidden');
+      if (subject === 'english') document.getElementById('english-menu').classList.remove('hidden');
+    }
+
+    function selectMathOp(op) {
+      mathOp = op;
+      const names = { '+': 'SUMAS', '-': 'RESTAS', '*': 'MULTIPLICACIÓN', '/': 'DIVISIÓN' };
+      document.getElementById('math-op-title').innerText = names[op];
+      hideAllScreens();
+      document.getElementById('math-diff').classList.remove('hidden');
+    }
+
+    function startMathGame(digits) {
+      currentSubject = 'math';
+      mathDigits = digits;
+      currentLabel = `MATE (${digits} CIFRA${digits > 1 ? 'S' : ''})`;
+      resetAndLaunchGame();
+    }
+
+    function startBankGame(subject, category, label) {
+      currentSubject = subject;
+      currentCategory = category;
+      currentLabel = label;
+      usedIndices = [];
+      resetAndLaunchGame();
+    }
+
+    function resetAndLaunchGame() {
+      questionCount = 0;
+      score = 0;
+      hideAllScreens();
+      document.body.className = 'night-mode';
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('hud-mode').innerText = currentLabel;
+      nextQuestion();
+    }
+
+    function replayCurrent() {
+      if (currentSubject === 'math') {
+        startMathGame(mathDigits);
+      } else {
+        startBankGame(currentSubject, currentCategory, currentLabel);
+      }
+    }
+
+    // =========================================================================
+    // 4. GENERACIÓN Y VALIDACIÓN DE PREGUNTAS
+    // =========================================================================
+    function normalizeText(str) {
+      return str
+        .toString()
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[.,!?¿¡]/g, "");
+    }
+
+    function randomInt(digits) {
+      const min = digits === 1 ? 1 : Math.pow(10, digits - 1);
+      const max = Math.pow(10, digits) - 1;
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    function mostrarPantalla(id) {
-      document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("activa"));
-      document.getElementById(id).classList.add("activa");
-    }
-
-    function elegirOperacion(eleccion) {
-      operacion = eleccion;
-      mostrarPantalla("dificultad-pantalla");
-    }
-
-    function iniciarJuego(numCifras) {
-      cifras = numCifras;
-      mostrarPantalla("juego-pantalla");
-      reiniciarTurno();
-    }
-
-    function volverAlMenu() {
-      mostrarPantalla("menu-pantalla");
-    }
-
-    function salirDelJuego() {
-      alert("¡Gracias por jugar Math Quiz Retro! Puedes cerrar esta pestaña.");
-    }
-
-    function nuevaPregunta() {
-      bloqueado = false;
-      let minimo = 1, maximo = 9;
-      if (cifras === 2) { minimo = 10; maximo = 99; }
-      else if (cifras === 3) { minimo = 100; maximo = 999; }
-
-      const txtPregunta = document.getElementById("texto-pregunta");
-      const caja = document.getElementById("caja-respuesta");
-
-      if (operacion === "suma") {
-        let a = azar(minimo, maximo);
-        let b = azar(minimo, maximo);
-        resultadoCorrecto = a + b;
-        txtPregunta.textContent = `¿Cuánto es ${a} + ${b}?`;
-      } else if (operacion === "resta") {
-        let a = azar(minimo, maximo);
-        let b = azar(minimo, a);
-        resultadoCorrecto = a - b;
-        txtPregunta.textContent = `¿Cuánto es ${a} - ${b}?`;
-      } else if (operacion === "multiplicacion") {
-        let a = azar(minimo, maximo);
-        let b = azar(minimo, maximo);
-        resultadoCorrecto = a * b;
-        txtPregunta.textContent = `¿Cuánto es ${a} × ${b}?`;
-      } else if (operacion === "division") {
-        let b, res;
-        if (cifras === 1) { b = azar(2, 9); res = azar(1, 9); }
-        else if (cifras === 2) { b = azar(2, 9); res = azar(10, 25); }
-        else { b = azar(3, 15); res = azar(15, 60); }
-        let a = b * res;
-        resultadoCorrecto = res;
-        txtPregunta.textContent = `¿Cuánto es ${a} ÷ ${b}?`;
+    function nextQuestion() {
+      if (questionCount >= 5) {
+        showResults();
+        return;
       }
+      questionCount++;
+      waitingNext = false;
 
-      caja.value = "";
-      caja.style.backgroundColor = "skyblue";
-      caja.focus();
-    }
+      document.getElementById('hud-progress').innerText = `PREGUNTA ${questionCount}/5`;
+      document.getElementById('hud-score').innerText = `PUNTOS: ${score}`;
+      document.getElementById('feedback-msg').innerText = '';
+      document.getElementById('feedback-msg').className = 'feedback';
+      document.getElementById('submit-btn').innerText = 'COMPROBAR';
 
-    function revisar() {
-      if (bloqueado) return;
-      const caja = document.getElementById("caja-respuesta");
-      if (caja.value === "") return;
+      const input = document.getElementById('answer-input');
+      input.value = '';
+      input.disabled = false;
+      input.focus();
 
-      bloqueado = true;
-      const respuesta = parseInt(caja.value, 10);
-      const feedback = document.getElementById("texto-feedback");
+      if (currentSubject === 'math') {
+        let a = randomInt(mathDigits);
+        let b = randomInt(mathDigits);
 
-      if (respuesta === resultadoCorrecto) {
-        aciertos++;
-        puntos++;
-        document.getElementById("texto-aciertos").textContent = `Preguntas bien: ${aciertos}`;
-        document.getElementById("texto-puntos").textContent = `Puntos: ${puntos}`;
-        feedback.textContent = "✔ ¡Correcto!";
-        feedback.style.color = "#2ed573";
-        caja.style.backgroundColor = "#dff9fb";
-        sonidoBien();
+        if (mathOp === '+') {
+          currentAnswer = (a + b).toString();
+          document.getElementById('question-text').innerText = `¿Cuánto es ${a} + ${b}?`;
+        } else if (mathOp === '-') {
+          if (b > a) [a, b] = [b, a];
+          currentAnswer = (a - b).toString();
+          document.getElementById('question-text').innerText = `¿Cuánto es ${a} - ${b}?`;
+        } else if (mathOp === '*') {
+          currentAnswer = (a * b).toString();
+          document.getElementById('question-text').innerText = `¿Cuánto es ${a} × ${b}?`;
+        } else if (mathOp === '/') {
+          const divisor = mathDigits === 1 ? Math.floor(Math.random() * 8) + 2 : randomInt(Math.min(2, mathDigits));
+          const quotient = randomInt(mathDigits);
+          const dividend = divisor * quotient;
+          currentAnswer = quotient.toString();
+          document.getElementById('question-text').innerText = `¿Cuánto es ${dividend} ÷ ${divisor}?`;
+        }
       } else {
-        if (puntos > 0) puntos--;
-        document.getElementById("texto-puntos").textContent = `Puntos: ${puntos}`;
-        feedback.textContent = `✖ Incorrecto, era ${resultadoCorrecto}`;
-        feedback.style.color = "#ff4757";
-        caja.style.backgroundColor = "#ffcccc";
-        sonidoMal();
-      }
+        const list = questionBanks[currentSubject][currentCategory];
+        let idx;
+        do {
+          idx = Math.floor(Math.random() * list.length);
+        } while (usedIndices.includes(idx) && usedIndices.length < list.length);
 
-      setTimeout(siguientePaso, 950);
+        usedIndices.push(idx);
+        const item = list[idx];
+        document.getElementById('question-text').innerText = item.q;
+        currentAnswer = item.a;
+      }
     }
 
-    function siguientePaso() {
-      if (preguntaActual < 5) {
-        preguntaActual++;
-        document.getElementById("etiqueta-superior").textContent = `PREGUNTA ${preguntaActual} DE 5`;
-        document.getElementById("texto-feedback").textContent = "";
-        nuevaPregunta();
+    function checkAnswer() {
+      if (waitingNext) {
+        nextQuestion();
+        return;
+      }
+
+      const input = document.getElementById('answer-input');
+      const userVal = normalizeText(input.value);
+      if (!userVal) return;
+
+      const correctVal = normalizeText(currentAnswer);
+      const fb = document.getElementById('feedback-msg');
+
+      if (userVal === correctVal) {
+        score++;
+        fb.innerText = '¡CORRECTO! ⭐';
+        fb.className = 'feedback ok';
+        playCorrectSound();
       } else {
-        sonidoFinal();
-        document.getElementById("etiqueta-superior").textContent = "TURNO TERMINADO";
-        document.getElementById("texto-pregunta").textContent = `Bien: ${aciertos} / 5   |   Puntos: ${puntos}`;
-        const feedback = document.getElementById("texto-feedback");
-        feedback.textContent = "¡terminaste!";
-        feedback.style.color = "#2f3542";
-
-        document.getElementById("caja-respuesta").style.display = "none";
-        const btnEnviar = document.getElementById("boton-enviar");
-        btnEnviar.textContent = "hazlo denuevo";
-        btnEnviar.onclick = reiniciarTurno;
-        document.getElementById("boton-volver-final").style.display = "inline-block";
+        fb.innerText = `INCORRECTO. ERA: ${currentAnswer.toUpperCase()}`;
+        fb.className = 'feedback err';
+        playWrongSound();
       }
+
+      document.getElementById('hud-score').innerText = `PUNTOS: ${score}`;
+      input.disabled = true;
+      waitingNext = true;
+      document.getElementById('submit-btn').innerText = questionCount < 5 ? 'SIGUIENTE ➡' : 'VER RESULTADO 🏆';
     }
 
-    function reiniciarTurno() {
-      puntos = 0;
-      aciertos = 0;
-      preguntaActual = 1;
-      document.getElementById("texto-aciertos").textContent = "Preguntas bien: 0";
-      document.getElementById("texto-puntos").textContent = "Puntos: 0";
-      document.getElementById("etiqueta-superior").textContent = "PREGUNTA 1 DE 5";
-      document.getElementById("texto-feedback").textContent = "";
-
-      const caja = document.getElementById("caja-respuesta");
-      caja.style.display = "inline-block";
-
-      const btnEnviar = document.getElementById("boton-enviar");
-      btnEnviar.textContent = "Enviar Respuesta";
-      btnEnviar.onclick = revisar;
-
-      document.getElementById("boton-volver-final").style.display = "none";
-      nuevaPregunta();
+    function showResults() {
+      hideAllScreens();
+      document.getElementById('result-screen').classList.remove('hidden');
+      document.getElementById('final-score-text').innerText = `Obtuviste ${score} de 5 puntos en ${currentLabel}`;
+      playVictorySound();
     }
+
+    document.getElementById('answer-input').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') checkAnswer();
+    });
   </script>
 </body>
 </html>
